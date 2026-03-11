@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<script src="https://upload-widget.cloudinary.com/global/all.js" type="text/javascript"></script>
+	<title>KryptoBooks</title>
+	<link rel="stylesheet" href="https://unpkg.com/98.css" />
+	<style>
+		#mystify {
+			position: absolute;
+			z-index: -1;
+			left: 0;
+			top: 0;
+			background: black;
+		}
+		.window {
+			width: 70%;
+			margin: 20px auto 0 auto;
+		}
+		table {
+			white-space: normal;
+			width: 100%;
+		}
+		table > tbody > tr > * {
+			vertical-align: top;
+			border-bottom: 1px solid silver;
+			padding-bottom: 2px;
+		}
+		.title-bar, .window, button, input, label, option, select, table, textarea, ul.tree-view {
+			font-family: "MS Sans Serif",Arial;
+		}
+		.status-bar-field:last-child {
+			text-align: right;
+		}
+		#upload_widget {
+			display: block;
+			margin: 8px 0 0 auto;
+		}
+		#books td:first-child {
+			background: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAAEnQAABJ0Ad5mH3gAAALFSURBVFhH5VctdOJAEJ70nUDGNRJ3uOLAFXuOKIoDeeqC41SpKo6gWkccoMCdrsSBaxwSXCQuN9+G5ZaQf+4e4ua9edt05+fbmdmdQfOZ6IZ0d0PfwrWmRqDX60Xi8TyPJpNJZqzdbpd0XT+TNwyD+v0+hQN+BgCKcY5M0xRGAWaxWFyASdt3XZcqlcolAMuy/MPhQKVSSRgdjUapJ4UzyE+nU2q32wT9KFCqoc1mQ9VqlSz+p8dcZh4w38EQgzgBSPXOAnAGHUQMa5pz1SaOpyZTFCFOECZNM0nTukc2L/ahg5QU0VWNxd4C319wviZHXjAQCegSjKhmZT+sqzr8yR/fmYOEcwqyhBwyf4wCzDeq1w2hihXf6n6Szc5uR0/rNT1xMScCSEqB7//imrG5qHSx4lulJN2v9/f0+PBA3nabDOBfpSAcncIp8P0+rdcen76fKwWuu6ePjw0XcPm6FGjaUKQAa54UOI5Bs1mVWb9NCl5fid7ecPWvvAVFU1C4BlRFhDwpBUnXcPxC9MI9rxxkIPs7kPW9SJOzyOYeMKAOOdcB+PzsiFuANRc9/+CO98wdKeUdSOsFu11QRXLNBUIR/mu9IDOA8ZiLgAuhnPIOhA3G9YLMjqUgt28aDIg6Qeoyv4ThW4AeYBiyp+WDsVwuhQLGszMAmNswOmF6UXm1WuXyAPmwjfIx5DCEsU7SF/kHhgsMjeAo2nEbBWMAqdVqovrf32cnUTjFdIVD1Ov1zIBPEQAqhCSOYRgzHYzv93t2FswDOBm+8X/sQy7JThiZAIDTD4dDft20WIZRCRJO4LjRaIhVOpX7SXbCAEQKoLg9DghRsYMDGJUEMPP5nJrNJne1GbVarbN9pAnpiiKkyXGc05Zm27YYy9MIIGS04DhMqGxZXHHOpQ5sdfga4iA41s1+GwoA//2P00IvYVq95Nn/Dcti+aTYYVK0AAAAAElFTkSuQmCC) no-repeat 1px center;
+			background-size: contain;
+			text-indent: 13px;
+		}
+
+	</style>
+</head>
+
+<body>
+	<canvas id="mystify"></canvas>
+	
+	<div class="window">
+		<div class="title-bar">
+		  <div class="title-bar-text">KryptoBooks</div>
+		  <div class="title-bar-controls">
+			<button aria-label="Minimize"></button>
+			<button aria-label="Maximize"></button>
+			<button aria-label="Close" onclick="history.back()"></button>
+		  </div>
+		</div>
+		<div class="window-body">
+			<table>
+				<thead>
+					<tr>
+						<th>Book</th>
+						<th>Title</th>
+						<th>Author</th>
+						<th>DOI</th>
+						<th>Description</th>
+					</tr>
+				</thead>
+				<tbody id="books"></tbody>
+			</table>
+			<button id="upload_widget">Upload book</button>
+		</div>
+		<div class="status-bar">
+			<p class="status-bar-field">Press F1 for help</p>
+			<p class="status-bar-field">Screensaver from @aqhillie/demystify</p>
+		</div>
+	  </div>
+
+
+	<script type="text/javascript">
+		const cloudName = 'dciew1tvx';
+		const uploadPreset = 'tupedzul';
+
+		function cellWith(inner) {
+			let cell = document.createElement('td');
+			if (typeof inner === 'string') {
+				cell.innerText = inner;
+			} else if (typeof inner === 'object') {
+				cell.appendChild(inner);
+			}
+			return cell;
+		}
+
+		function rowWith(cells) {
+			let row = document.createElement('tr');
+			cells.forEach(cell => row.appendChild(cellWith(cell)));
+			return row;
+		}
+
+		function linkTo(href, inner) {
+			let a = document.createElement('a');
+			a.href = href;
+			a.innerText = inner;
+			return a;
+		}
+
+		function fetchBooks(type) {
+			return fetch('https://res.cloudinary.com/' + cloudName + '/' + type + '/list/public.json')
+				.then(response => response.json())
+				.then(json => json.resources.map(book => {
+					return {
+						...book.context.custom,
+						public_id: book.public_id,
+						url: 'https://res.cloudinary.com/' + cloudName + '/' + type + '/upload/' + book.public_id
+						// or use this to force download
+						//url: 'https://res.cloudinary.com/' + cloudid + '/' + type + '/upload/fl_attachment/' + book.public_id
+					};
+				}));
+		}
+
+
+		Promise.all([
+			fetchBooks('raw'), // EPUBs
+			fetchBooks('image'), // PDFs
+		])
+			.then(booksArray => {
+				let bookTable = document.getElementById('books');
+				let books = booksArray
+					.flat()
+					.sort((a, b) => a.public_id.localeCompare(b.public_id));
+				books.forEach(book => {
+					bookTable.appendChild(
+						rowWith([
+							linkTo(book.url, book.public_id),
+							book.caption,
+							book.author,
+							book.doi,
+							book.alt,
+						])
+					)
+				})
+			});
+
+		var myWidget = cloudinary.createUploadWidget({cloudName, uploadPreset, sources: ['local', 'url']});
+		document.getElementById("upload_widget").addEventListener("click", function () {
+			myWidget.open();
+		}, false);
+
+		// From https://github.com/aqhillie/demystify
+		var canvas = document.getElementById('mystify');
+		var context = canvas.getContext('2d');
+		var fps = 30;
+		var num_p = 5;
+		var speed = 5;
+		var fadeSpeed = 3;
+		var t = [];
+		var p = [];
+		for (i=0;i<num_p;i++) {
+			p[i] = [];
+			p[i].x = Math.random() * canvas.width;
+			p[i].y = Math.random() * canvas.height;
+			p[i].a = Math.random() * (Math.PI*2);
+		}
+		var drawFrame = function() {
+			context.beginPath();
+			context.clearRect(0, 0, canvas.width, canvas.height);
+			dat = new Array();
+			for (i=0;i<p.length;i++) {
+				if (i==0) context.moveTo(p[i].x,p[i].y);
+				else context.lineTo(p[i].x,p[i].y);
+				var speedx = Math.cos(p[i].a)*speed; 
+				var speedy = Math.sin(p[i].a)*speed;
+				if (p[i].x + speedx >= canvas.width || p[i].x + speedx <= 0) { var mod = 0; var hitWall = true; }
+				if (p[i].y + speedy >= canvas.height || p[i].y + speedy <= 0) { var mod = Math.PI; var hitWall = true; }
+					if (hitWall) {
+						p[i].a = ((p[i].a + Math.PI) - (p[i].a * 2)) + mod;
+						if (p[i].a > Math.PI*2 ) p[i].a -= Math.PI*2;
+						else if (p[i].a < 0) p[i].a += Math.PI*2;
+						var speedx = Math.cos(p[i].a)*speed; 
+						var speedy = Math.sin(p[i].a)*speed;
+						hitWall = false;
+					}
+				p[i].x += speedx;
+				p[i].y += speedy;
+				dat.push(p[i].x,p[i].y);
+			}
+			dat.push(100);
+			t.push(dat);
+			context.closePath();
+			context.stroke();
+			for (i=0;i<t.length;i++) {
+				var alpha = t[i][num_p*2];
+				if (alpha <= 0) t.splice(i,1);
+				context.beginPath();
+				context.strokeStyle = "rgba(15,237,183," + alpha / 100 + ")";
+				for (j=0;j<num_p*2;j+=2) {
+					if (j==0) context.moveTo(t[i][j],t[i][j+1]);
+					else context.lineTo(t[i][j],t[i][j+1]);
+				}
+				context.closePath();
+				context.stroke();
+				t[i][num_p*2] -= fadeSpeed;
+			}
+		}
+		setInterval(drawFrame, 1000 / fps);
+
+		function resizeCanvas() {
+			canvas.width = window.innerWidth;
+			canvas.height = window.innerHeight;
+		}
+		window.addEventListener('resize', resizeCanvas, false);
+		resizeCanvas();
+	</script>
+</body>
+
+</html>
